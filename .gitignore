@@ -1,0 +1,28 @@
+# Compiled Java / Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Environment & local secrets
+.env
+.env.local
+*.local
+
+# Node / Frontend (Phase 7+)
+node_modules/
+dist/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
