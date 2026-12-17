@@ -12,3 +12,11 @@ spring:
 
   flyway:
     enabled: false
+
+app:
+  security:
+    jwt:
+      secret: test-jwt-secret-key-minimum-32-bytes-for-hs256-signing
+      issuer: url-shortener-test
+      access-token-expiration: 15m
+      refresh-token-expiration: 7d
