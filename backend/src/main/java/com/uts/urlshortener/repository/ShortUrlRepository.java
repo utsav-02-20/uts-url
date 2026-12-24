@@ -18,5 +18,7 @@ public interface ShortUrlRepository extends JpaRepository<ShortUrl, Long> {
 
     Optional<ShortUrl> findByIdAndUserIdAndDeletedFalse(Long id, Long userId);
 
+    Optional<ShortUrl> findByUserIdAndIdempotencyKey(Long userId, String idempotencyKey);
+
     Page<ShortUrl> findAllByUserIdAndDeletedFalse(Long userId, Pageable pageable);
 }

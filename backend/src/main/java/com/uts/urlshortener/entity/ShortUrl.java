@@ -32,7 +32,10 @@ import java.util.Objects;
 @Entity
 @Table(
         name = "short_urls",
-        uniqueConstraints = @UniqueConstraint(name = "uk_short_urls_short_code", columnNames = "short_code"),
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_short_urls_short_code", columnNames = "short_code"),
+                @UniqueConstraint(name = "uk_short_urls_user_idempotency", columnNames = {"user_id", "idempotency_key"})
+        },
         indexes = {
                 @Index(name = "idx_short_urls_user_id", columnList = "user_id"),
                 @Index(name = "idx_short_urls_user_deleted_created", columnList = "user_id, is_deleted, created_at"),
@@ -95,6 +98,12 @@ public class ShortUrl {
 
     @Column(name = "deleted_at")
     private Instant deletedAt;
+
+    @Column(name = "idempotency_key", length = 128)
+    private String idempotencyKey;
+
+    @Column(name = "idempotency_request_hash", length = 64)
+    private String idempotencyRequestHash;
 
     @Override
     public boolean equals(Object o) {

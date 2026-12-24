@@ -34,6 +34,13 @@ management:
 
 app:
   base-url: ${APP_BASE_URL:http://localhost:8080}
+  url:
+    short-code-length: ${URL_SHORT_CODE_LENGTH:7}
+    max-generation-attempts: ${URL_MAX_GENERATION_ATTEMPTS:10}
+    custom-alias-min-length: ${URL_CUSTOM_ALIAS_MIN_LENGTH:3}
+    custom-alias-max-length: ${URL_CUSTOM_ALIAS_MAX_LENGTH:32}
+    max-original-url-length: ${URL_MAX_ORIGINAL_URL_LENGTH:2048}
+    max-expiration: ${URL_MAX_EXPIRATION:1825d}
   security:
     jwt:
       secret: ${JWT_SECRET:dev-only-jwt-secret-key-change-in-production-min-32-bytes}

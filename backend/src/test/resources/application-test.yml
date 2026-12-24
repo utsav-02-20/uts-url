@@ -14,6 +14,14 @@ spring:
     enabled: false
 
 app:
+  base-url: http://localhost:8080
+  url:
+    short-code-length: 7
+    max-generation-attempts: 10
+    custom-alias-min-length: 3
+    custom-alias-max-length: 32
+    max-original-url-length: 2048
+    max-expiration: 1825d
   security:
     jwt:
       secret: test-jwt-secret-key-minimum-32-bytes-for-hs256-signing
