@@ -1,6 +1,39 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import ResultCard from '../components/ResultCard';
+import ShortenForm from '../components/ShortenForm';
+import { useAuth } from '../hooks/useAuth';
 
 export default function HomePage() {
+  const { isAuthenticated } = useAuth();
+  const [latestResult, setLatestResult] = useState(null);
+
+  if (isAuthenticated) {
+    return (
+      <section className="mx-auto max-w-3xl space-y-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+              Create a short link
+            </h1>
+            <p className="mt-1 text-sm text-slate-600">
+              Generate clean, trackable short URLs with optional aliases and expiration dates.
+            </p>
+          </div>
+          <Link
+            to="/dashboard"
+            className="text-sm font-semibold text-indigo-600 hover:text-indigo-700"
+          >
+            View all links →
+          </Link>
+        </div>
+
+        <ShortenForm onCreated={(data) => setLatestResult(data)} />
+        <ResultCard result={latestResult} />
+      </section>
+    );
+  }
+
   return (
     <section className="mx-auto max-w-3xl text-center">
       <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
