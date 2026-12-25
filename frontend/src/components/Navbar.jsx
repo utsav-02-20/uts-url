@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 function navLinkClasses({ isActive }) {
@@ -11,10 +11,23 @@ function navLinkClasses({ isActive }) {
 }
 
 export default function Navbar() {
-  const { user, isAuthenticated, clearSession } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const navigate = useNavigate();
 
   const closeMenu = () => setMobileMenuOpen(false);
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await logout();
+      closeMenu();
+      navigate('/login', { replace: true });
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -34,9 +47,11 @@ export default function Navbar() {
           <NavLink to="/" end className={navLinkClasses}>
             Home
           </NavLink>
-          <NavLink to="/dashboard" className={navLinkClasses}>
-            Dashboard
-          </NavLink>
+          {isAuthenticated && (
+            <NavLink to="/dashboard" className={navLinkClasses}>
+              Dashboard
+            </NavLink>
+          )}
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
@@ -47,10 +62,11 @@ export default function Navbar() {
               </span>
               <button
                 type="button"
-                onClick={clearSession}
-                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                disabled={signingOut}
+                onClick={handleSignOut}
+                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
               >
-                Sign out
+                {signingOut ? 'Signing out...' : 'Sign out'}
               </button>
             </>
           ) : (
@@ -106,20 +122,20 @@ export default function Navbar() {
             <NavLink to="/" end className={navLinkClasses} onClick={closeMenu}>
               Home
             </NavLink>
-            <NavLink to="/dashboard" className={navLinkClasses} onClick={closeMenu}>
-              Dashboard
-            </NavLink>
+            {isAuthenticated && (
+              <NavLink to="/dashboard" className={navLinkClasses} onClick={closeMenu}>
+                Dashboard
+              </NavLink>
+            )}
             <hr className="my-2 border-slate-200" />
             {isAuthenticated ? (
               <button
                 type="button"
-                onClick={() => {
-                  clearSession();
-                  closeMenu();
-                }}
-                className="rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-100"
+                disabled={signingOut}
+                onClick={handleSignOut}
+                className="rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
               >
-                Sign out
+                {signingOut ? 'Signing out...' : 'Sign out'}
               </button>
             ) : (
               <>

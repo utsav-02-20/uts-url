@@ -13,10 +13,14 @@ const queryClient = new QueryClient({
   },
 });
 
+const clearQueryCache = () => {
+  queryClient.clear();
+};
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
+      <AuthProvider onClearCache={clearQueryCache}>
         <BrowserRouter>
           <AppRoutes />
         </BrowserRouter>

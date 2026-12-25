@@ -6,14 +6,14 @@ import { describe, expect, it } from 'vitest';
 import { AuthProvider } from '../context/AuthContext';
 import AppRoutes from '../routes/AppRoutes';
 
-function renderRoute(initialEntry = '/') {
+function renderRoute(initialEntry = '/', initialUser = null) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
+      <AuthProvider initialUser={initialUser}>
         <MemoryRouter initialEntries={[initialEntry]}>
           <AppRoutes />
         </MemoryRouter>
@@ -23,24 +23,31 @@ function renderRoute(initialEntry = '/') {
 }
 
 describe('AppRoutes and MainLayout', () => {
-  it('renders HomePage and navigation links', () => {
+  it('renders HomePage and guest navigation links', () => {
     renderRoute('/');
     expect(screen.getByRole('heading', { name: /shorten, share, and manage/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Dashboard' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Get started' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Dashboard' })).not.toBeInTheDocument();
   });
 
-  it('renders Login, Register, Dashboard, and NotFound routes', () => {
-    const { unmount } = renderRoute('/login');
+  it('redirects unauthenticated visitors from Dashboard to Login', () => {
+    renderRoute('/dashboard');
     expect(screen.getByRole('heading', { name: /sign in/i })).toBeInTheDocument();
-    unmount();
+  });
+
+  it('renders Login, Register, authenticated Dashboard, and NotFound routes', () => {
+    const login = renderRoute('/login');
+    expect(screen.getByRole('heading', { name: /sign in/i })).toBeInTheDocument();
+    login.unmount();
 
     const register = renderRoute('/register');
     expect(screen.getByRole('heading', { name: /create account/i })).toBeInTheDocument();
     register.unmount();
 
-    const dashboard = renderRoute('/dashboard');
+    const dashboard = renderRoute('/dashboard', { id: 1, email: 'alice@example.com', fullName: 'Alice' });
     expect(screen.getByRole('heading', { name: /links dashboard/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Dashboard' })).toBeInTheDocument();
     dashboard.unmount();
 
     renderRoute('/non-existent-route');
