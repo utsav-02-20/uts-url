@@ -2,6 +2,7 @@ package com.uts.urlshortener.controller;
 
 import com.uts.urlshortener.entity.ShortUrl;
 import com.uts.urlshortener.entity.User;
+import com.uts.urlshortener.repository.ClickEventRepository;
 import com.uts.urlshortener.repository.RefreshTokenRepository;
 import com.uts.urlshortener.repository.ShortUrlRepository;
 import com.uts.urlshortener.repository.UserRepository;
@@ -13,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.Instant;
@@ -26,10 +28,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@TestPropertySource(properties = "app.analytics.enabled=false")
 class RedirectIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private ClickEventRepository clickEventRepository;
 
     @Autowired
     private ShortUrlRepository shortUrlRepository;
@@ -54,6 +60,7 @@ class RedirectIntegrationTest {
 
     @AfterEach
     void cleanDatabase() {
+        clickEventRepository.deleteAll();
         shortUrlRepository.deleteAll();
         refreshTokenRepository.deleteAll();
         userRepository.deleteAll();
