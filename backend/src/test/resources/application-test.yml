@@ -22,6 +22,14 @@ app:
     custom-alias-max-length: 32
     max-original-url-length: 2048
     max-expiration: 1825d
+  analytics:
+    enabled: true
+    ip-hash-salt: test-analytics-salt-do-not-use-in-prod
+    core-pool-size: 2
+    max-pool-size: 4
+    queue-capacity: 100
+    max-retry-attempts: 3
+    retry-backoff-ms: 10
   security:
     jwt:
       secret: test-jwt-secret-key-minimum-32-bytes-for-hs256-signing
