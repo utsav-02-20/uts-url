@@ -28,4 +28,9 @@ export const urlService = {
   async deleteUrl(id) {
     await apiClient.delete(`/urls/${id}`);
   },
+
+  async getUrlAnalytics(id, params = {}) {
+    const response = await apiClient.get(`/urls/${id}/analytics`, { params });
+    return unwrapApiResponse(response);
+  },
 };

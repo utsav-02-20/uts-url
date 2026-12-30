@@ -33,6 +33,7 @@ export default function LinksTable({
   isLoading,
   hasActiveFilters,
   togglingId,
+  onAnalytics,
   onEdit,
   onToggleActive,
   onDelete,
@@ -99,6 +100,7 @@ export default function LinksTable({
                 key={link.id}
                 link={link}
                 isToggling={togglingId === link.id}
+                onAnalytics={onAnalytics}
                 onEdit={onEdit}
                 onToggleActive={onToggleActive}
                 onDelete={onDelete}

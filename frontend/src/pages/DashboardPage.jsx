@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import AnalyticsDrawer from '../components/AnalyticsDrawer';
 import DeleteConfirmationDialog from '../components/DeleteConfirmationDialog';
 import EditUrlModal from '../components/EditUrlModal';
 import ErrorAlert from '../components/ErrorAlert';
@@ -26,6 +27,7 @@ export default function DashboardPage() {
 
   const [editingLink, setEditingLink] = useState(null);
   const [deletingLink, setDeletingLink] = useState(null);
+  const [analyticsLink, setAnalyticsLink] = useState(null);
   const [actionError, setActionError] = useState(null);
 
   useEffect(() => {
@@ -220,6 +222,7 @@ export default function DashboardPage() {
               togglingId={
                 toggleStatusMutation.isPending ? toggleStatusMutation.variables?.id : null
               }
+              onAnalytics={(link) => setAnalyticsLink(link)}
               onEdit={(link) => {
                 setActionError(null);
                 setEditingLink(link);
@@ -267,6 +270,11 @@ export default function DashboardPage() {
           setActionError(null);
         }}
         onConfirm={(id) => deleteMutation.mutate(id)}
+      />
+
+      <AnalyticsDrawer
+        link={analyticsLink}
+        onClose={() => setAnalyticsLink(null)}
       />
     </section>
   );

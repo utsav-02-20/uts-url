@@ -3,7 +3,7 @@ import { formatDateTime, formatShortDate } from '../utils/dateUtils';
 import { isSafeHttpUrl } from '../utils/urlValidation';
 import UrlStatusBadge from './UrlStatusBadge';
 
-export default function LinkRow({ link, isToggling, onEdit, onToggleActive, onDelete }) {
+export default function LinkRow({ link, isToggling, onAnalytics, onEdit, onToggleActive, onDelete }) {
   const [copied, setCopied] = useState(false);
   const resetTimerRef = useRef(null);
 
@@ -98,6 +98,15 @@ export default function LinkRow({ link, isToggling, onEdit, onToggleActive, onDe
 
       <td className="px-4 py-3.5 text-right align-top whitespace-nowrap sm:px-6">
         <div className="inline-flex items-center gap-1.5">
+          {onAnalytics && (
+            <button
+              type="button"
+              onClick={() => onAnalytics(link)}
+              className="rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100"
+            >
+              Analytics
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onEdit(link)}
