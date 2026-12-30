@@ -43,6 +43,8 @@ class UrlServiceTest {
     private ShortUrlRepository shortUrlRepository;
     @Mock
     private UserRepository userRepository;
+    @Mock
+    private CacheService cacheService;
 
     private UrlService urlService;
 
@@ -54,7 +56,8 @@ class UrlServiceTest {
                 urlPersistenceService,
                 shortUrlRepository,
                 userRepository,
-                new UrlMapper("http://localhost:8080")
+                new UrlMapper("http://localhost:8080"),
+                cacheService
         );
     }
 

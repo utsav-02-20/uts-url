@@ -13,6 +13,11 @@ spring:
   flyway:
     enabled: false
 
+management:
+  health:
+    redis:
+      enabled: false
+
 app:
   base-url: http://localhost:8080
   url:
@@ -30,6 +35,17 @@ app:
     queue-capacity: 100
     max-retry-attempts: 3
     retry-backoff-ms: 10
+  cache:
+    enabled: false
+    key-prefix: "url:code:"
+    default-ttl: 1h
+    negative-ttl: 60s
+  rate-limit:
+    enabled: true
+    window: 1m
+    ip-requests-per-window: 500
+    auth-requests-per-window: 500
+    user-requests-per-window: 500
   security:
     jwt:
       secret: test-jwt-secret-key-minimum-32-bytes-for-hs256-signing

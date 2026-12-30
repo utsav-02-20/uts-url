@@ -44,6 +44,9 @@ class UrlManagementServiceTest {
     @Mock
     private ShortUrlRepository shortUrlRepository;
 
+    @Mock
+    private CacheService cacheService;
+
     private UrlManagementService service;
 
     @BeforeEach
@@ -61,6 +64,7 @@ class UrlManagementServiceTest {
                 shortUrlRepository,
                 new UrlMapper("https://sho.rt"),
                 urlValidator,
+                cacheService,
                 fixedClock
         );
     }

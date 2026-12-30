@@ -1,7 +1,7 @@
 package com.uts.urlshortener.service;
 
+import com.uts.urlshortener.dto.cache.UrlCacheEntry;
 import com.uts.urlshortener.dto.redirect.RedirectResult;
-import com.uts.urlshortener.entity.ShortUrl;
 import com.uts.urlshortener.exception.LinkGoneException;
 import com.uts.urlshortener.exception.ResourceNotFoundException;
 import com.uts.urlshortener.exception.ValidationException;
@@ -45,29 +45,29 @@ public class RedirectService {
             throw new ResourceNotFoundException("Short link not found");
         }
 
-        ShortUrl shortUrl = urlLookupService.findByShortCode(shortCode)
+        UrlCacheEntry entry = urlLookupService.resolveShortCode(shortCode)
                 .orElseThrow(() -> new ResourceNotFoundException("Short link not found"));
 
-        if (shortUrl.isDeleted() || !shortUrl.isActive()) {
+        if (entry.deleted() || !entry.active()) {
             throw new LinkGoneException("This short link is no longer active");
         }
 
-        Instant expiresAt = shortUrl.getExpiresAt();
+        Instant expiresAt = entry.expiresAt();
         if (expiresAt != null && !expiresAt.isAfter(clock.instant())) {
             throw new LinkGoneException("This short link has expired");
         }
 
-        URI targetUri = verifyDestination(shortUrl);
-        return new RedirectResult(shortUrl.getId(), shortUrl.getShortCode(), targetUri, expiresAt);
+        URI targetUri = verifyDestination(entry);
+        return new RedirectResult(entry.id(), entry.shortCode(), targetUri, expiresAt);
     }
 
-    private URI verifyDestination(ShortUrl shortUrl) {
+    private URI verifyDestination(UrlCacheEntry entry) {
         try {
-            String verifiedUrl = urlValidator.validateAndNormalizeUrl(shortUrl.getOriginalUrl());
+            String verifiedUrl = urlValidator.validateAndNormalizeUrl(entry.originalUrl());
             return URI.create(verifiedUrl);
         } catch (ValidationException | IllegalArgumentException ex) {
             log.warn("Blocked redirect for shortCode='{}' due to unsafe or invalid destination",
-                    shortUrl.getShortCode(), ex);
+                    entry.shortCode(), ex);
             throw new LinkGoneException("This short link destination is no longer valid");
         }
     }

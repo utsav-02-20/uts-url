@@ -35,6 +35,7 @@ public class UrlService {
     private final ShortUrlRepository shortUrlRepository;
     private final UserRepository userRepository;
     private final UrlMapper urlMapper;
+    private final CacheService cacheService;
 
     public CreatedUrl createShortUrl(CreateUrlRequest request, Long userId, String rawIdempotencyKey) {
         String normalizedUrl = urlValidator.validateAndNormalizeUrl(request.originalUrl());
@@ -70,6 +71,8 @@ public class UrlService {
                             requestHash
                     )
             );
+            // Clear any prior negative cache entry for this short code immediately.
+            cacheService.evictShortUrl(saved.getShortCode());
             return new CreatedUrl(urlMapper.toResponse(saved), false);
         } catch (DataIntegrityViolationException | DuplicateResourceException ex) {
             if (idempotencyKey != null) {

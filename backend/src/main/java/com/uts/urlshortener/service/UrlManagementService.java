@@ -17,6 +17,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -41,26 +43,30 @@ public class UrlManagementService {
     private final ShortUrlRepository shortUrlRepository;
     private final UrlMapper urlMapper;
     private final UrlValidator urlValidator;
+    private final CacheService cacheService;
     private final Clock clock;
 
     @Autowired
     public UrlManagementService(
             ShortUrlRepository shortUrlRepository,
             UrlMapper urlMapper,
-            UrlValidator urlValidator
+            UrlValidator urlValidator,
+            CacheService cacheService
     ) {
-        this(shortUrlRepository, urlMapper, urlValidator, Clock.systemUTC());
+        this(shortUrlRepository, urlMapper, urlValidator, cacheService, Clock.systemUTC());
     }
 
     public UrlManagementService(
             ShortUrlRepository shortUrlRepository,
             UrlMapper urlMapper,
             UrlValidator urlValidator,
+            CacheService cacheService,
             Clock clock
     ) {
         this.shortUrlRepository = shortUrlRepository;
         this.urlMapper = urlMapper;
         this.urlValidator = urlValidator;
+        this.cacheService = cacheService;
         this.clock = clock;
     }
 
@@ -110,6 +116,7 @@ public class UrlManagementService {
         }
 
         ShortUrl saved = shortUrlRepository.saveAndFlush(shortUrl);
+        evictAfterCommit(saved.getShortCode());
         return urlMapper.toDetailsResponse(saved, clock.instant());
     }
 
@@ -120,6 +127,23 @@ public class UrlManagementService {
         shortUrl.setActive(false);
         shortUrl.setDeletedAt(clock.instant());
         shortUrlRepository.saveAndFlush(shortUrl);
+        evictAfterCommit(shortUrl.getShortCode());
+    }
+
+    private void evictAfterCommit(String shortCode) {
+        if (cacheService == null) {
+            return;
+        }
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    cacheService.evictShortUrl(shortCode);
+                }
+            });
+        } else {
+            cacheService.evictShortUrl(shortCode);
+        }
     }
 
     private ShortUrl findOwnedActiveRecord(Long userId, Long urlId) {

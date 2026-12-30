@@ -1,8 +1,8 @@
 package com.uts.urlshortener.service;
 
 import com.uts.urlshortener.config.UrlProperties;
+import com.uts.urlshortener.dto.cache.UrlCacheEntry;
 import com.uts.urlshortener.dto.redirect.RedirectResult;
-import com.uts.urlshortener.entity.ShortUrl;
 import com.uts.urlshortener.exception.LinkGoneException;
 import com.uts.urlshortener.exception.ResourceNotFoundException;
 import com.uts.urlshortener.validation.ReservedAliasValidator;
@@ -54,16 +54,11 @@ class RedirectServiceTest {
     @Test
     void shouldResolveActiveNonExpiredShortUrl() {
         Instant future = FIXED_NOW.plusSeconds(3600);
-        ShortUrl link = ShortUrl.builder()
-                .id(7L)
-                .shortCode("AbC1234")
-                .originalUrl("https://example.com/target?x=1")
-                .active(true)
-                .deleted(false)
-                .expiresAt(future)
-                .build();
+        UrlCacheEntry entry = new UrlCacheEntry(
+                7L, "AbC1234", "https://example.com/target?x=1", true, false, future, false
+        );
 
-        when(urlLookupService.findByShortCode("AbC1234")).thenReturn(Optional.of(link));
+        when(urlLookupService.resolveShortCode("AbC1234")).thenReturn(Optional.of(entry));
 
         RedirectResult result = redirectService.resolve("AbC1234");
 
@@ -83,7 +78,7 @@ class RedirectServiceTest {
 
     @Test
     void shouldThrowNotFoundForUnknownShortCode() {
-        when(urlLookupService.findByShortCode("missing1")).thenReturn(Optional.empty());
+        when(urlLookupService.resolveShortCode("missing1")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> redirectService.resolve("missing1"))
                 .isInstanceOf(ResourceNotFoundException.class);
@@ -91,21 +86,15 @@ class RedirectServiceTest {
 
     @Test
     void shouldThrowGoneForDeactivatedAndDeletedLinks() {
-        ShortUrl deactivated = ShortUrl.builder()
-                .shortCode("off123")
-                .originalUrl("https://example.com")
-                .active(false)
-                .deleted(false)
-                .build();
-        ShortUrl deleted = ShortUrl.builder()
-                .shortCode("del123")
-                .originalUrl("https://example.com")
-                .active(true)
-                .deleted(true)
-                .build();
+        UrlCacheEntry deactivated = new UrlCacheEntry(
+                1L, "off123", "https://example.com", false, false, null, false
+        );
+        UrlCacheEntry deleted = new UrlCacheEntry(
+                2L, "del123", "https://example.com", true, true, null, false
+        );
 
-        when(urlLookupService.findByShortCode("off123")).thenReturn(Optional.of(deactivated));
-        when(urlLookupService.findByShortCode("del123")).thenReturn(Optional.of(deleted));
+        when(urlLookupService.resolveShortCode("off123")).thenReturn(Optional.of(deactivated));
+        when(urlLookupService.resolveShortCode("del123")).thenReturn(Optional.of(deleted));
 
         assertThatThrownBy(() -> redirectService.resolve("off123"))
                 .isInstanceOf(LinkGoneException.class);
@@ -115,21 +104,15 @@ class RedirectServiceTest {
 
     @Test
     void shouldThrowGoneWhenExpiredAtOrBeforeNow() {
-        ShortUrl exactExpiry = ShortUrl.builder()
-                .shortCode("expNow")
-                .originalUrl("https://example.com")
-                .active(true)
-                .expiresAt(FIXED_NOW)
-                .build();
-        ShortUrl pastExpiry = ShortUrl.builder()
-                .shortCode("expOld")
-                .originalUrl("https://example.com")
-                .active(true)
-                .expiresAt(FIXED_NOW.minusSeconds(1))
-                .build();
+        UrlCacheEntry exactExpiry = new UrlCacheEntry(
+                3L, "expNow", "https://example.com", true, false, FIXED_NOW, false
+        );
+        UrlCacheEntry pastExpiry = new UrlCacheEntry(
+                4L, "expOld", "https://example.com", true, false, FIXED_NOW.minusSeconds(1), false
+        );
 
-        when(urlLookupService.findByShortCode("expNow")).thenReturn(Optional.of(exactExpiry));
-        when(urlLookupService.findByShortCode("expOld")).thenReturn(Optional.of(pastExpiry));
+        when(urlLookupService.resolveShortCode("expNow")).thenReturn(Optional.of(exactExpiry));
+        when(urlLookupService.resolveShortCode("expOld")).thenReturn(Optional.of(pastExpiry));
 
         assertThatThrownBy(() -> redirectService.resolve("expNow"))
                 .isInstanceOf(LinkGoneException.class)
@@ -141,19 +124,15 @@ class RedirectServiceTest {
 
     @Test
     void shouldBlockRedirectToUnverifiedOrUnsafeDestination() {
-        ShortUrl unsafeScheme = ShortUrl.builder()
-                .shortCode("badJs1")
-                .originalUrl("javascript:alert(1)")
-                .active(true)
-                .build();
-        ShortUrl selfLoop = ShortUrl.builder()
-                .shortCode("loop01")
-                .originalUrl("https://sho.rt/other")
-                .active(true)
-                .build();
+        UrlCacheEntry unsafeScheme = new UrlCacheEntry(
+                5L, "badJs1", "javascript:alert(1)", true, false, null, false
+        );
+        UrlCacheEntry selfLoop = new UrlCacheEntry(
+                6L, "loop01", "https://sho.rt/other", true, false, null, false
+        );
 
-        when(urlLookupService.findByShortCode("badJs1")).thenReturn(Optional.of(unsafeScheme));
-        when(urlLookupService.findByShortCode("loop01")).thenReturn(Optional.of(selfLoop));
+        when(urlLookupService.resolveShortCode("badJs1")).thenReturn(Optional.of(unsafeScheme));
+        when(urlLookupService.resolveShortCode("loop01")).thenReturn(Optional.of(selfLoop));
 
         assertThatThrownBy(() -> redirectService.resolve("badJs1"))
                 .isInstanceOf(LinkGoneException.class);

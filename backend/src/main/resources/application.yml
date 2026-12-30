@@ -23,6 +23,15 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
 
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: ${REDIS_TIMEOUT:2s}
+      repositories:
+        enabled: false
+
 server:
   port: ${SERVER_PORT:8080}
 
@@ -49,6 +58,17 @@ app:
     queue-capacity: ${ANALYTICS_QUEUE_CAPACITY:1000}
     max-retry-attempts: ${ANALYTICS_MAX_RETRY_ATTEMPTS:3}
     retry-backoff-ms: ${ANALYTICS_RETRY_BACKOFF_MS:100}
+  cache:
+    enabled: ${CACHE_ENABLED:true}
+    key-prefix: ${CACHE_KEY_PREFIX:url:code:}
+    default-ttl: ${CACHE_DEFAULT_TTL:1h}
+    negative-ttl: ${CACHE_NEGATIVE_TTL:60s}
+  rate-limit:
+    enabled: ${RATE_LIMIT_ENABLED:true}
+    window: ${RATE_LIMIT_WINDOW:1m}
+    ip-requests-per-window: ${RATE_LIMIT_IP_MAX:120}
+    auth-requests-per-window: ${RATE_LIMIT_AUTH_MAX:20}
+    user-requests-per-window: ${RATE_LIMIT_USER_MAX:60}
   security:
     jwt:
       secret: ${JWT_SECRET:dev-only-jwt-secret-key-change-in-production-min-32-bytes}
